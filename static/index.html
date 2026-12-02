@@ -67,6 +67,8 @@ h2 small{font-weight:400}
 .bar>div:first-child{min-width:0}.bar>div:last-child{display:flex;flex:none}.bar .name,.bar .ip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar button.ghost{padding:6px 8px}.bar button.mv,.bar button.fs{padding:6px;display:inline-flex}.bar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #getapp,#update{margin-top:auto}
+.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#cmenu .cmb{display:flex;flex-direction:column;gap:8px}
 .name{font-weight:600}.ip{color:var(--muted);font-size:13px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);margin-right:8px}
 .card.live .dot{background:var(--ok)}
@@ -142,6 +144,10 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
   #scrim.open{display:block;position:fixed;inset:0;z-index:25;background:rgba(20,24,31,.35)}
   #menu{display:inline-block}
   #addbar{left:0}
+  .bar .ed,.bar .rm{display:none}  /* on phones: long press the card instead */
+  .bar>div:last-child{gap:10px}
+  .bar button.mv,.bar button.fs{padding:9px}
+  .bar svg{width:24px;height:24px}
 }
 </style>
 </head>
@@ -231,6 +237,8 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
   <div class="actions"><button class="soft" id="cancel">Cancel</button><button id="save">Add camera</button></div>
 </dialog>
 
+<dialog id="cmenu"><h2 id="cm-t"></h2><div class="cmb"><button class="soft" id="cm-ed">Edit</button><button class="danger" id="cm-rm">Remove</button><button class="soft" id="cm-x">Cancel</button></div></dialog>
+
 <dialog id="view"><video id="vv" muted autoplay playsinline controls></video><div class="top"><b id="vt"></b><button id="vx">Close</button></div></dialog>
 
 <dialog id="aview"><div class="aw">
@@ -269,6 +277,8 @@ const ICON_LIGHT='<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0
 const ICON_SIREN='<svg viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM21 12h1M2 12h1M12 2v1M18.5 4.5 18 5M5.5 4.5 6 5"/></svg>';
 const NOPOSTER='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 const PAGES={cameras:'Camera(s)',alerts:'Alerts',logs:'Logs',settings:'Settings',app:'Get the app'};
+const touch=matchMedia('(pointer:coarse)').matches;  // phones and tablets
+const cmenu=$('cmenu');
 const inApp=/ReoviewApp/.test(navigator.userAgent);  // set by the Android app's WebView
 const appVer=(navigator.userAgent.match(/ReoviewApp\/([\d.]+)/)||[])[1];
 const TYPES={person:'Person',animal:'Animal',vehicle:'Vehicle',other:'Other'};
@@ -347,13 +357,22 @@ function addCard(c){
   const el=document.createElement('div');el.className='card';
   el.innerHTML=`<div class="vbox"><video muted autoplay playsinline></video><div class="spin"></div><button class="fsx" title="${t('Close full screen')}" aria-label="${t('Close full screen')}"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="bar"><div><div class="name"><span class="dot"></span>${esc(c.name)}</div><div class="ip">${esc(c.ip)}</div></div><div><button class="ghost mv" data-d="left" title="${t('Move left')}" aria-label="${t('Move left')}"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ghost mv" data-d="right" title="${t('Move right')}" aria-label="${t('Move right')}"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button class="ghost fs" title="${t('Full screen')}" aria-label="${t('Full screen')}"${document.fullscreenEnabled?'':' hidden'}><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="ghost ed">${t('Edit')}</button><button class="ghost rm">${t('Remove')}</button></div></div><div class="ctl"><button class="soft lt" disabled title="${t('Light')}" aria-label="${t('Light')}">${ICON_LIGHT}</button><button class="soft sr" title="${t('Siren')}" aria-label="${t('Siren')}">${ICON_SIREN}</button></div>`;
   const video=el.querySelector('video');
-  video.onclick=()=>{if(document.fullscreenElement)return;$('vt').textContent=c.name;attach(`/hls/${c.id}/index.m3u8`,vv,document.createElement('span'),()=>view.open);view.showModal()};
+  video.onclick=()=>{if(document.fullscreenElement)return;if(touch&&document.fullscreenEnabled)return goFull(el.querySelector('.vbox'));$('vt').textContent=c.name;attach(`/hls/${c.id}/index.m3u8`,vv,document.createElement('span'),()=>view.open);view.showModal()};
   el.querySelector('.ed').onclick=()=>openDlg(c);
   const vbox=el.querySelector('.vbox');zoomable(vbox,video);
   el.querySelector('.fs').onclick=()=>goFull(vbox);
   el.querySelector('.fsx').onclick=()=>document.exitFullscreen();
   el.querySelectorAll('.mv').forEach(b=>b.onclick=async()=>{await fetch(`/api/cameras/${c.id}/move`,{method:'POST',headers:J,body:JSON.stringify({dir:b.dataset.d})});load()});
-  el.querySelector('.rm').onclick=async()=>{if(confirm(t('Remove {0}?',c.name))){await fetch(`/api/cameras/${c.id}`,{method:'DELETE'});load()}};
+  const remove=async()=>{if(confirm(t('Remove {0}?',c.name))){await fetch(`/api/cameras/${c.id}`,{method:'DELETE'});load()}};
+  el.querySelector('.rm').onclick=remove;
+  // long press (touch) opens Edit / Remove; the click that follows the press is swallowed
+  let lp=null,held=false;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target.closest('button')||document.fullscreenElement)return;
+    lp=setTimeout(()=>{held=true;$('cm-t').textContent=c.name;$('cm-ed').onclick=()=>{cmenu.close();openDlg(c)};
+      $('cm-rm').onclick=()=>{cmenu.close();remove()};cmenu.showModal()},550)});
+  ['pointerup','pointercancel','pointerleave'].forEach(n=>el.addEventListener(n,()=>clearTimeout(lp)));
+  el.addEventListener('click',e=>{if(held){held=false;e.stopPropagation();e.preventDefault()}},true);
+  el.addEventListener('contextmenu',e=>{if(touch)e.preventDefault()});
   const k={el,video,lt:el.querySelector('.lt'),sr:el.querySelector('.sr'),siren:false};
   k.lt.onclick=()=>{if(!k.lt.classList.contains('busy'))setLight(c.id,k,!k.lt.classList.contains('on'))};
   k.sr.onclick=async()=>{
@@ -391,6 +410,8 @@ async function refreshLight(id){
 view.onclose=()=>stopVideo(vv);
 view.onclick=e=>{if(e.target===view)view.close()};
 $('vx').onclick=()=>view.close();
+$('cm-x').onclick=()=>cmenu.close();
+cmenu.onclick=e=>{if(e.target===cmenu)cmenu.close()};
 async function load(){
   cams=await (await fetch('/api/cameras')).json();
   const ids=new Set(cams.map(c=>c.id));
