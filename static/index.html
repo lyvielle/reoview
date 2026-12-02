@@ -50,11 +50,12 @@ h2 small{font-weight:400}
 .card.live video{opacity:1}
 .vbox .spin{position:absolute;top:50%;left:50%;margin:-17px 0 0 -17px;border-color:#d1d5db;border-top-color:var(--accent);pointer-events:none}
 .card.live .vbox .spin{display:none}
-.vbox .fsx{display:none}
+.fsx{display:none}
+:fullscreen{touch-action:none}  /* pinch and pan are handled by zoomable() */
 .vbox:fullscreen{background:#000;display:flex;align-items:center;justify-content:center}
 .vbox:fullscreen video{width:100%;height:100%;aspect-ratio:auto;object-fit:contain;cursor:default}
-.vbox:fullscreen .fsx{display:inline-flex;position:absolute;top:16px;right:16px;width:44px;height:44px;padding:0;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.5);color:#fff}
-.vbox .fsx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+:fullscreen>.fsx{display:inline-flex;position:absolute;top:16px;right:16px;width:44px;height:44px;padding:0;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.5);color:#fff}
+.fsx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px}
 .ctl{display:flex;gap:8px;padding:0 14px 12px}.ctl button{flex:none;width:44px;height:38px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 .ctl button.busy{position:relative;pointer-events:none}
@@ -129,6 +130,9 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
 .stage{background:#000;border-radius:12px;overflow:hidden;min-height:160px;display:flex;align-items:center;justify-content:center}
 .stage img,.stage video{display:block;width:100%;max-height:62vh;object-fit:contain}
 .stage .empty{color:#9ca3af;padding:40px 16px}
+.stage:fullscreen{border-radius:0}
+.stage:fullscreen img{max-height:none;height:100%}
+#aimg{cursor:zoom-in}
 .warn{background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 12px;font-size:13px}
 .af{display:flex;justify-content:flex-end;gap:8px}
 [hidden]{display:none!important}
@@ -231,9 +235,9 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
 <dialog id="aview"><div class="aw">
   <div class="ah"><div><b id="at"></b><div class="ip" id="asub"></div></div><button class="soft" id="ax">Close</button></div>
   <div class="seg" id="seg"><button data-m="photo">Photo</button><button data-m="live">Live</button><button data-m="video">Video</button></div>
-  <div class="stage"><img id="aimg" alt=""><video id="av" playsinline controls></video><div class="empty" id="amsg" hidden></div></div>
+  <div class="stage" id="astage"><img id="aimg" alt=""><button class="fsx" id="afsx" title="Close full screen" aria-label="Close full screen"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><video id="av" playsinline controls></video><div class="empty" id="amsg" hidden></div></div>
   <div class="warn" id="awarn" hidden></div>
-  <div class="af"><a class="btn soft" id="adl" download>Download</a><button id="ares">Resolve</button></div>
+  <div class="af"><button class="soft" id="afs">Full screen</button><a class="btn soft" id="adl" download>Download</a><button id="ares">Resolve</button></div>
 </div></dialog>
 
 <dialog id="fview"><div class="aw">
@@ -274,6 +278,35 @@ function attach(src,video,dot,alive){
 }
 function stopVideo(v){v.onerror=null;v.onplaying=null;v.onwaiting=null;v.onloadedmetadata=null;if(v._hls){v._hls.destroy();v._hls=null}v.pause();v.removeAttribute('src');v.load()}
 
+/* ---------- full screen with pinch zoom ---------- */
+async function goFull(box){  // the app rotates natively; browsers need the orientation lock
+  try{await box.requestFullscreen();await screen.orientation.lock('landscape')}catch{}
+}
+function zoomable(box,el){  // two fingers zoom around their midpoint (1x to 6x), one finger pans while zoomed
+  const pts=new Map();let s=1,x=0,y=0,last=null;
+  const apply=()=>{if(s<=1.01){s=1;x=y=0}el.style.transform=s>1?`translate(${x}px,${y}px) scale(${s})`:''};
+  box.addEventListener('fullscreenchange',()=>{s=1;apply()});
+  box.addEventListener('pointerdown',e=>{if(document.fullscreenElement===box){pts.set(e.pointerId,e);last=null}});
+  box.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId))return;
+    pts.set(e.pointerId,e);
+    const p=[...pts.values()].slice(0,2),cx=(p[0].clientX+p.at(-1).clientX)/2,cy=(p[0].clientY+p.at(-1).clientY)/2;
+    const d=p.length>1?Math.hypot(p[0].clientX-p[1].clientX,p[0].clientY-p[1].clientY):0;
+    if(last&&last.n===p.length){
+      if(d&&last.d){
+        const r=box.getBoundingClientRect(),ox=last.cx-r.left-r.width/2,oy=last.cy-r.top-r.height/2;  // keep the point under the fingers
+        const k=Math.min(6,Math.max(1,s*d/last.d))/s;
+        x=ox-(ox-x)*k;y=oy-(oy-y)*k;s*=k;
+      }
+      if(s>1){x+=cx-last.cx;y+=cy-last.cy}
+      apply();
+    }
+    last={n:p.length,cx,cy,d};
+  });
+  const up=e=>{pts.delete(e.pointerId);last=null};
+  box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+}
+
 /* ---------- navigation ---------- */
 function show(t){
   if(!PAGES[t])t='cameras';
@@ -301,10 +334,10 @@ function addCard(c){
   const el=document.createElement('div');el.className='card';
   el.innerHTML=`<div class="vbox"><video muted autoplay playsinline></video><div class="spin"></div><button class="fsx" title="Close full screen" aria-label="Close full screen"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="bar"><div><div class="name"><span class="dot"></span>${esc(c.name)}</div><div class="ip">${esc(c.ip)}</div></div><div><button class="ghost mv" data-d="left" title="Move left" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ghost mv" data-d="right" title="Move right" aria-label="Move right"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button class="ghost fs" title="Full screen" aria-label="Full screen"${document.fullscreenEnabled?'':' hidden'}><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="ghost ed">Edit</button><button class="ghost rm">Remove</button></div></div><div class="ctl"><button class="soft lt" disabled title="Light" aria-label="Light">${ICON_LIGHT}</button><button class="soft sr" title="Siren" aria-label="Siren">${ICON_SIREN}</button></div>`;
   const video=el.querySelector('video');
-  video.onclick=()=>{$('vt').textContent=c.name;attach(`/hls/${c.id}/index.m3u8`,vv,document.createElement('span'),()=>view.open);view.showModal()};
+  video.onclick=()=>{if(document.fullscreenElement)return;$('vt').textContent=c.name;attach(`/hls/${c.id}/index.m3u8`,vv,document.createElement('span'),()=>view.open);view.showModal()};
   el.querySelector('.ed').onclick=()=>openDlg(c);
-  el.querySelector('.fs').onclick=async()=>{  // the app rotates natively; browsers need the orientation lock
-    try{await el.querySelector('.vbox').requestFullscreen();await screen.orientation.lock('landscape')}catch{}};
+  const vbox=el.querySelector('.vbox');zoomable(vbox,video);
+  el.querySelector('.fs').onclick=()=>goFull(vbox);
   el.querySelector('.fsx').onclick=()=>document.exitFullscreen();
   el.querySelectorAll('.mv').forEach(b=>b.onclick=async()=>{await fetch(`/api/cameras/${c.id}/move`,{method:'POST',headers:J,body:JSON.stringify({dir:b.dataset.d})});load()});
   el.querySelector('.rm').onclick=async()=>{if(confirm(`Remove ${c.name}?`)){await fetch(`/api/cameras/${c.id}`,{method:'DELETE'});load()}};
@@ -397,7 +430,7 @@ function msg(t){$('amsg').textContent=t||'';$('amsg').hidden=!t}
 function setMode(m){
   mode=m;stopVideo(av);msg('');
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  aimg.hidden=m!=='photo'||!cur.snap;av.hidden=m==='photo';
+  aimg.hidden=m!=='photo'||!cur.snap;av.hidden=m==='photo';$('afs').hidden=aimg.hidden||!document.fullscreenEnabled;
   let dl='';
   if(m==='photo'){
     if(cur.snap){aimg.src=`/alerts/${cur.id}/snap`;dl=`/alerts/${cur.id}/snap?download=1`}else msg('No photo could be captured for this alert.');
@@ -432,6 +465,9 @@ $('ares').onclick=async()=>{
   aview.close();loadAlerts();
 };
 aview.onclose=()=>{stopVideo(av);aimg.removeAttribute('src')};
+zoomable($('astage'),aimg);
+$('afs').onclick=aimg.onclick=()=>{if(!document.fullscreenElement&&!aimg.hidden)goFull($('astage'))};
+$('afsx').onclick=()=>document.exitFullscreen();
 aview.onclick=e=>{if(e.target===aview)aview.close()};
 $('ax').onclick=()=>aview.close();
 

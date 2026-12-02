@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
+import android.view.ContextMenu
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -100,6 +101,7 @@ class MainActivity : Activity() {
             }
         }
         web.setDownloadListener { url, ua, disposition, mime, _ -> download(url, ua, disposition, mime) }
+        registerForContextMenu(web)  // long press on an alert photo
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         if (serverUrl(this) == null) askServer(null) else connect(intent)
     }
@@ -148,6 +150,13 @@ class MainActivity : Activity() {
         val id = getSystemService(DownloadManager::class.java).enqueue(req)
         if (name.endsWith(".apk")) installWhenDone(id)
         Toast.makeText(this, "Downloading $name", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onCreateContextMenu(menu: ContextMenu, v: View, info: ContextMenu.ContextMenuInfo?) {
+        val url = web.hitTestResult.extra ?: return
+        val photo = Regex("^(.*/alerts/\\w+/)(snap|thumb)(\\?.*)?$").find(url) ?: return  // only alert photos and thumbnails
+        // loading the attachment URL goes through the download listener, which keeps the server's file name
+        menu.add("Download photo").setOnMenuItemClickListener { web.loadUrl(photo.groupValues[1] + "snap?download=1"); true }
     }
 
     /** Hand a finished APK download to the system installer (the update button on the web page). */
