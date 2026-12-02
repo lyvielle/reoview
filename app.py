@@ -791,8 +791,9 @@ def fetch_devname(cam):
         return ""
 
 
-def notify(cam, body, tag):
-    data = {"title": cam["name"], "body": body, "tag": tag, "url": "/#alerts"}
+def notify(cam, body, tag, cat):
+    # cat lets the app and service worker word the body in the device language
+    data = {"title": cam["name"], "body": body, "tag": tag, "url": "/#alerts", "cat": cat}
     notify_fcm(data)
     payload = json.dumps(data)
     with lock:
@@ -1082,7 +1083,7 @@ def webhook():
     create_alert(cam, cat, a.get("type") or "")
     body = (f"{cat.capitalize()} detected" if cat != "other"
             else str(a.get("title") or a.get("name") or a.get("message") or "Alert")[:120])
-    threading.Thread(target=notify, args=(cam, body, f"{cam['id']}-{cat}"), daemon=True).start()
+    threading.Thread(target=notify, args=(cam, body, f"{cam['id']}-{cat}", cat), daemon=True).start()
     return "", 204
 
 

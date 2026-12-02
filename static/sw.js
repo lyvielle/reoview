@@ -11,8 +11,10 @@ self.addEventListener('fetch', e => {
 self.addEventListener('push', e => {
   let d = {};
   try { d = e.data.json(); } catch {}
+  const de = /^de\b/i.test(self.navigator.language || '');
+  const DE = {person: 'Person erkannt', animal: 'Tier erkannt', vehicle: 'Fahrzeug erkannt'};
   e.waitUntil(self.registration.showNotification(d.title || 'Reoview', {
-    body: d.body || 'Motion detected', icon: '/static/icon-192.png',
+    body: (de && DE[d.cat]) || d.body || (de ? 'Bewegung erkannt' : 'Motion detected'), icon: '/static/icon-192.png',
     badge: '/static/icon-192.png', tag: d.tag || 'reoview', renotify: true, data: { url: d.url || '/' } }));
 });
 self.addEventListener('notificationclick', e => {

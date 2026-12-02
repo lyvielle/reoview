@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_title">Reoview-Server</string>
+    <string name="server_message">Adresse deines Reoview-Servers, wie auf seiner Seite \"App holen\" angezeigt, z. B. http://192.168.1.10:8000</string>
+    <string name="connect">Verbinden</string>
+    <string name="close_app">App schließen</string>
+    <string name="no_connection">Keine Verbindung: %1$s</string>
+    <string name="downloading">Lade %1$s</string>
+    <string name="open_apk">Öffne die APK in Downloads zum Installieren</string>
+    <string name="download_photo">Foto laden</string>
+    <string name="channel_alerts">Alarme</string>
+    <string name="motion">Bewegung erkannt</string>
+    <string name="cat_person">Person erkannt</string>
+    <string name="cat_animal">Tier erkannt</string>
+    <string name="cat_vehicle">Fahrzeug erkannt</string>
+</resources>

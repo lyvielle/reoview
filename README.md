@@ -16,6 +16,7 @@ Self-hosted web UI for local Reolink cameras, built to run as one Docker contain
 - Storage management for the camera FTP folder (age-based deletion, free-space guard, one-time prune)
 - Logs tab: last 100 reported detections, with a "Find video" search for any entry
 - PWA: manifest, icons and a service worker
+- English and German: the page follows the browser or phone language, or the choice under Settings → This device → Language (stored per device). Notifications and the Android app's own dialogs follow the phone language
 
 ## Architecture
 

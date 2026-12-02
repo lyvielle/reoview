@@ -12,10 +12,18 @@ import com.google.firebase.messaging.RemoteMessage
 class PushService : FirebaseMessagingService() {
     override fun onNewToken(token: String) = registerToken(this, token)
 
+    /** Detection type in the device language; other alerts keep the camera's own text. */
+    private fun body(d: Map<String, String>): String = when (d["cat"]) {
+        "person" -> getString(R.string.cat_person)
+        "animal" -> getString(R.string.cat_animal)
+        "vehicle" -> getString(R.string.cat_vehicle)
+        else -> d["body"] ?: getString(R.string.motion)
+    }
+
     override fun onMessageReceived(msg: RemoteMessage) {
         val d = msg.data
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel("alerts", "Alerts", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel("alerts", getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH))
         val open = Intent(this, MainActivity::class.java)
             .putExtra("url", d["url"] ?: "/")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
@@ -25,7 +33,7 @@ class PushService : FirebaseMessagingService() {
         val n = Notification.Builder(this, "alerts")
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(d["title"] ?: "Reoview")
-            .setContentText(d["body"] ?: "Motion detected")
+            .setContentText(body(d))
             .setAutoCancel(true)
             .setContentIntent(pi)
             .build()

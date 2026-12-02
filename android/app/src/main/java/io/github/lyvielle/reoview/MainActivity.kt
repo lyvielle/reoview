@@ -76,7 +76,7 @@ class MainActivity : Activity() {
         web.settings.userAgentString += " ReoviewApp/$version"  // the web UI hides PWA-only parts when it sees this
         web.webViewClient = object : WebViewClient() {
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                if (req.isForMainFrame) askServer("Could not connect: ${err.description}")
+                if (req.isForMainFrame) askServer(getString(R.string.no_connection, err.description))
             }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -124,17 +124,17 @@ class MainActivity : Activity() {
         }
         val box = FrameLayout(this).apply { setPadding(48, 16, 48, 0); addView(input) }
         dialog = AlertDialog.Builder(this)
-            .setTitle("Reoview server")
-            .setMessage((error?.let { "$it\n\n" } ?: "") + "Address of your Reoview server, as shown on its \"Get the app\" page, e.g. http://192.168.1.10:8000")
+            .setTitle(R.string.server_title)
+            .setMessage((error?.let { "$it\n\n" } ?: "") + getString(R.string.server_message))
             .setView(box)
             .setCancelable(false)
-            .setPositiveButton("Connect") { _, _ ->
+            .setPositiveButton(R.string.connect) { _, _ ->
                 var url = input.text.toString().trim().trimEnd('/')
                 if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://$url"
                 getSharedPreferences("reoview", MODE_PRIVATE).edit().putString("server", url).apply()
                 connect(null)
             }
-            .setNegativeButton("Close app") { _, _ -> finish() }
+            .setNegativeButton(R.string.close_app) { _, _ -> finish() }
             .show()
     }
 
@@ -149,14 +149,14 @@ class MainActivity : Activity() {
             .setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name)
         val id = getSystemService(DownloadManager::class.java).enqueue(req)
         if (name.endsWith(".apk")) installWhenDone(id)
-        Toast.makeText(this, "Downloading $name", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.downloading, name), Toast.LENGTH_SHORT).show()
     }
 
     override fun onCreateContextMenu(menu: ContextMenu, v: View, info: ContextMenu.ContextMenuInfo?) {
         val url = web.hitTestResult.extra ?: return
         val photo = Regex("^(.*/alerts/\\w+/)(snap|thumb)(\\?.*)?$").find(url) ?: return  // only alert photos and thumbnails
         // loading the attachment URL goes through the download listener, which keeps the server's file name
-        menu.add("Download photo").setOnMenuItemClickListener { web.loadUrl(photo.groupValues[1] + "snap?download=1"); true }
+        menu.add(R.string.download_photo).setOnMenuItemClickListener { web.loadUrl(photo.groupValues[1] + "snap?download=1"); true }
     }
 
     /** Hand a finished APK download to the system installer (the update button on the web page). */
@@ -171,7 +171,7 @@ class MainActivity : Activity() {
                         .setDataAndType(uri, "application/vnd.android.package-archive")
                         .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
                 } catch (e: Exception) {
-                    Toast.makeText(c, "Open the APK in Downloads to install it", Toast.LENGTH_LONG).show()
+                    Toast.makeText(c, R.string.open_apk, Toast.LENGTH_LONG).show()
                 }
             }
         }

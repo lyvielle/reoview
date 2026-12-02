@@ -177,6 +177,7 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
 
     <section id="p-settings" hidden>
       <div class="panel"><h2>This device</h2>
+        <div class="row"><label for="lang"><span>Language<small>Applies to this device only</small></span></label><select id="lang" class="nosave" style="width:auto"><option value="">Automatic</option><option value="en">English</option><option value="de">Deutsch</option></select></div>
         <div class="row"><label for="pushsw"><span>Alert notifications<small id="pushnote">Receive push notifications on this device</small></span></label><input type="checkbox" role="switch" id="pushsw"></div>
       </div>
       <div class="panel"><h2>Alert schedule</h2>
@@ -251,7 +252,19 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
 <script>
 const $=id=>document.getElementById(id),J={'Content-Type':'application/json'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=ts=>new Date(ts*1000).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+/* ---------- language: English keys, German table; choice per device, default from the browser ---------- */
+const DE={"Camera(s)":"Kamera(s)","Alerts":"Alarme","Logs":"Protokoll","Settings":"Optionen","Get the app":"App holen","Update to":"Update auf","Menu":"Menü","Away mode":"Abwesend","No cameras yet. Add one by its IP address.":"Noch keine Kameras. Füge eine per IP-Adresse hinzu.","+ Add camera":"+ Kamera hinzufügen","Add camera":"Kamera hinzufügen","Edit camera":"Kamera ändern","Save":"Speichern","Move left":"Nach links","Move right":"Nach rechts","Full screen":"Vollbild","Close full screen":"Vollbild schließen","Edit":"Ändern","Remove":"Löschen","Light":"Licht","Siren":"Sirene","Stop siren":"Sirene aus","Light on":"Licht an","Light off":"Licht aus","Light unavailable":"Licht nicht verfügbar","Remove {0}?":"{0} löschen?","Sound the siren on {0}?":"Sirene an {0} auslösen?","Camera did not respond":"Kamera antwortet nicht","Could not save camera":"Kamera nicht gespeichert","IP address":"IP-Adresse","Front door":"Haustür","Username":"Benutzer","Password":"Passwort","Video storage folder (optional)":"Video-Ordner (optional)","None":"Keiner","Stream settings":"Stream-Optionen","Protocol":"Protokoll","Stream path":"Stream-Pfad","Cancel":"Abbrechen","Close":"Schließen","Invalid IP address":"Ungültige IP-Adresse","Storage folder not found":"Speicherordner nicht gefunden","unchanged":"unverändert","No alerts.":"Keine Alarme.","Photo":"Foto","Resolve":"Erledigt","Delete":"Löschen","Resolved":"Erledigt","resolved":"erledigt","No photo":"Kein Foto","Person":"Person","Animal":"Tier","Vehicle":"Fahrzeug","Other":"Sonstige","Any":"Alle","No photo could be captured for this alert.":"Für diesen Alarm gibt es kein Foto.","Loading the video…":"Video wird geladen…","This video could not be played on this device. Use Download to save it.":"Dieses Video lässt sich hier nicht abspielen. Lade es per Download.","Storage for this camera hasn't been set up, so no video can be saved or downloaded.":"Für diese Kamera ist kein Speicher eingerichtet, daher gibt es kein Video.","The video is still being recorded or processed. It appears here once it is ready.":"Das Video wird noch aufgenommen oder verarbeitet. Es erscheint hier, sobald es fertig ist.","No video file was found for this alert.":"Für diesen Alarm wurde keine Videodatei gefunden.","Delete this alert with its photo and video?":"Diesen Alarm mit Foto und Video löschen?","Time":"Zeit","Camera":"Kamera","Type":"Typ","Result":"Ergebnis","No detections reported yet.":"Noch keine Erkennungen gemeldet.","alert":"Alarm","filtered (schedule)":"gefiltert (Zeitplan)","filtered (type)":"gefiltert (Typ)","cooldown":"Sperrzeit","unknown camera":"unbekannte Kamera","Find video":"Video suchen","Search the recordings for this time":"Aufnahmen zu dieser Zeit durchsuchen","No storage folder set for this camera":"Kein Speicherordner für diese Kamera","Starting the search…":"Suche wird gestartet…","Waiting for another search to finish…":"Warte auf eine andere Suche…","Searching the recordings…":"Aufnahmen werden durchsucht…","Preparing the video…":"Video wird vorbereitet…","Converting for playback…":"Wird für Wiedergabe umgewandelt…","Working…":"Wird bearbeitet…","The search failed.":"Die Suche ist fehlgeschlagen.","Could not reach the server.":"Server nicht erreichbar.","The video could not be played here. You can still download the original.":"Das Video lässt sich hier nicht abspielen. Das Original kannst du laden.","This copy is deleted automatically when you close the window.":"Diese Kopie wird beim Schließen des Fensters gelöscht.","Download original":"Original laden","Download converted":"Kopie laden","Unknown camera":"Unbekannte Kamera","Storage for this camera hasn't been set up.":"Für diese Kamera ist kein Speicher eingerichtet.","Invalid time":"Ungültige Zeit","No video found for that time. The file may have been deleted.":"Kein Video zu dieser Zeit. Die Datei wurde evtl. gelöscht.","The video file is damaged and could not be repaired.":"Die Videodatei ist beschädigt und nicht reparierbar.","Converting the video failed.":"Umwandeln des Videos fehlgeschlagen.","This device":"Dieses Gerät","Language":"Sprache","Applies to this device only":"Gilt nur für dieses Gerät","Automatic":"Automatisch","Alert notifications":"Alarm-Mitteilungen","Receive push notifications on this device":"Push-Mitteilungen auf diesem Gerät erhalten","Sent by the Android app. Turn them off in the Android app settings.":"Kommen von der Android-App. Abschalten in den App-Infos von Android.","Needs HTTPS and the installed app (on iPhone: Add to Home Screen first).":"Braucht HTTPS und die installierte App (iPhone: erst zum Home-Bildschirm).","Notifications are blocked for this site.":"Mitteilungen sind für diese Seite blockiert.","Alert schedule":"Alarmzeitplan","From":"Von","To":"Bis","Alerts are only triggered within this window. Identical times mean all day.":"Alarme gibt es nur in diesem Zeitraum. Gleiche Zeiten heißen ganztägig.","Away from home":"Nicht zu Hause","Ignores the time window while on, so every detection alerts you.":"Ignoriert den Zeitraum, jede Erkennung löst dann einen Alarm aus.","Storage":"Speicher","Calculating…":"Wird berechnet…","Delete old files":"Alte Dateien löschen","Removes recordings and photos older than the set age":"Entfernt Aufnahmen und Fotos, die älter als angegeben sind","Older than (days)":"Älter als (Tage)","Free space guard":"Platz freihalten","When free space runs low, the oldest files are deleted first":"Wird der Platz knapp, werden die ältesten Dateien zuerst gelöscht","Keep at least (GB free)":"Mindestens frei (GB)","Delete files older than, once":"Einmalig löschen, älter als","days":"Tage","weeks":"Wochen","months":"Monate","years":"Jahre","Delete…":"Löschen…","Detection types":"Erkennungstypen","{0} in {1} files · {2} free of {3}":"{0} in {1} Dateien · {2} frei von {3}","Mounted read-only, so deleting is disabled.":"Nur lesbar eingebunden, Löschen ist aus.","No storage folder is mounted.":"Kein Speicherordner eingebunden.","Could not read the storage folder.":"Speicherordner nicht lesbar.","Enter a number of at least 1.":"Gib eine Zahl ab 1 ein.","Nothing is older than {0} {1}.":"Nichts ist älter als {0} {1}.","Delete {0} files ({1}) older than {2} {3}?":"{0} Dateien ({1}) älter als {2} {3} löschen?","Deleted {0} files and freed {1}.":"{0} Dateien gelöscht, {1} frei geworden.","Invalid number of days":"Ungültige Anzahl Tage","Minimum is 1 day":"Mindestens 1 Tag","Storage is mounted read-only. Remove :ro from the volume in docker-compose.yml.":"Speicher ist nur lesbar. Entferne :ro am Volume in docker-compose.yml.","Reoview for Android":"Reoview für Android","Checking…":"Wird geprüft…","Download APK":"APK laden","Open the downloaded file on your phone to install it. Android asks once to allow installing apps from your browser. On first start the app asks for the server address:":"Öffne die geladene Datei auf dem Handy zum Installieren. Android fragt einmal, ob der Browser Apps installieren darf. Beim ersten Start fragt die App nach der Serveradresse:","No app version has been downloaded to this server yet.":"Auf diesem Server liegt noch keine App-Version."};
+const LSET=(()=>{try{return localStorage.getItem('lang')||''}catch{return ''}})();
+const L=LSET||(/^de\b/i.test(navigator.language||'')?'de':'en');
+const t=(s,...a)=>String(L==='de'&&DE[s]||s).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+function trDom(root){  // static markup only: dynamic text goes through t(), so camera names are never translated
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  for(let n;(n=w.nextNode());){const k=n.nodeValue.trim();if(DE[k])n.nodeValue=n.nodeValue.replace(k,DE[k])}
+  root.querySelectorAll('[title],[aria-label],[placeholder]').forEach(e=>['title','aria-label','placeholder'].forEach(a=>{const v=e.getAttribute(a);if(DE[v])e.setAttribute(a,DE[v])}));
+}
+document.documentElement.lang=L;
+if(L==='de')trDom(document.body);
+const fmt=ts=>new Date(ts*1000).toLocaleString(L,{dateStyle:'medium',timeStyle:'short'});
 const ICON_LIGHT='<svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>';
 const ICON_SIREN='<svg viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2zM21 12h1M2 12h1M12 2v1M18.5 4.5 18 5M5.5 4.5 6 5"/></svg>';
 const NOPOSTER='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -308,19 +321,19 @@ function zoomable(box,el){  // two fingers zoom around their midpoint (1x to 6x)
 }
 
 /* ---------- navigation ---------- */
-function show(t){
-  if(!PAGES[t])t='cameras';
-  tab=t;
-  for(const p in PAGES)$('p-'+p).hidden=p!==t;
-  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===t));
-  $('title').textContent=PAGES[t];
-  $('addbar').hidden=t!=='cameras';
+function show(p){
+  if(!PAGES[p])p='cameras';
+  tab=p;
+  for(const q in PAGES)$('p-'+q).hidden=q!==p;
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab===p));
+  $('title').textContent=t(PAGES[p]);
+  $('addbar').hidden=p!=='cameras';
   closeMenu();
-  cards.forEach((k,id)=>{if(t==='cameras'){if(!k.on)playCard(id);refreshLight(id)}else if(!inApp)pauseCard(k)});  // the app keeps streams alive across tabs
-  if(t==='alerts')loadAlerts();
-  if(t==='logs')loadLogs();
-  if(t==='settings'){loadSettings();loadUsage()}
-  if(t==='app')loadApp();
+  cards.forEach((k,id)=>{if(p==='cameras'){if(!k.on)playCard(id);refreshLight(id)}else if(!inApp)pauseCard(k)});  // the app keeps streams alive across tabs
+  if(p==='alerts')loadAlerts();
+  if(p==='logs')loadLogs();
+  if(p==='settings'){loadSettings();loadUsage()}
+  if(p==='app')loadApp();
 }
 const closeMenu=()=>{$('side').classList.remove('open');$('scrim').classList.remove('open')};
 $('menu').onclick=()=>{$('side').classList.add('open');$('scrim').classList.add('open')};
@@ -332,7 +345,7 @@ const playCard=id=>{const k=cards.get(id);k.on=true;attach(`/hls/${id}/index.m3u
 function pauseCard(k){k.on=false;stopVideo(k.video);k.el.classList.remove('live')}
 function addCard(c){
   const el=document.createElement('div');el.className='card';
-  el.innerHTML=`<div class="vbox"><video muted autoplay playsinline></video><div class="spin"></div><button class="fsx" title="Close full screen" aria-label="Close full screen"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="bar"><div><div class="name"><span class="dot"></span>${esc(c.name)}</div><div class="ip">${esc(c.ip)}</div></div><div><button class="ghost mv" data-d="left" title="Move left" aria-label="Move left"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ghost mv" data-d="right" title="Move right" aria-label="Move right"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button class="ghost fs" title="Full screen" aria-label="Full screen"${document.fullscreenEnabled?'':' hidden'}><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="ghost ed">Edit</button><button class="ghost rm">Remove</button></div></div><div class="ctl"><button class="soft lt" disabled title="Light" aria-label="Light">${ICON_LIGHT}</button><button class="soft sr" title="Siren" aria-label="Siren">${ICON_SIREN}</button></div>`;
+  el.innerHTML=`<div class="vbox"><video muted autoplay playsinline></video><div class="spin"></div><button class="fsx" title="${t('Close full screen')}" aria-label="${t('Close full screen')}"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div><div class="bar"><div><div class="name"><span class="dot"></span>${esc(c.name)}</div><div class="ip">${esc(c.ip)}</div></div><div><button class="ghost mv" data-d="left" title="${t('Move left')}" aria-label="${t('Move left')}"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><button class="ghost mv" data-d="right" title="${t('Move right')}" aria-label="${t('Move right')}"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button><button class="ghost fs" title="${t('Full screen')}" aria-label="${t('Full screen')}"${document.fullscreenEnabled?'':' hidden'}><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="ghost ed">${t('Edit')}</button><button class="ghost rm">${t('Remove')}</button></div></div><div class="ctl"><button class="soft lt" disabled title="${t('Light')}" aria-label="${t('Light')}">${ICON_LIGHT}</button><button class="soft sr" title="${t('Siren')}" aria-label="${t('Siren')}">${ICON_SIREN}</button></div>`;
   const video=el.querySelector('video');
   video.onclick=()=>{if(document.fullscreenElement)return;$('vt').textContent=c.name;attach(`/hls/${c.id}/index.m3u8`,vv,document.createElement('span'),()=>view.open);view.showModal()};
   el.querySelector('.ed').onclick=()=>openDlg(c);
@@ -340,13 +353,13 @@ function addCard(c){
   el.querySelector('.fs').onclick=()=>goFull(vbox);
   el.querySelector('.fsx').onclick=()=>document.exitFullscreen();
   el.querySelectorAll('.mv').forEach(b=>b.onclick=async()=>{await fetch(`/api/cameras/${c.id}/move`,{method:'POST',headers:J,body:JSON.stringify({dir:b.dataset.d})});load()});
-  el.querySelector('.rm').onclick=async()=>{if(confirm(`Remove ${c.name}?`)){await fetch(`/api/cameras/${c.id}`,{method:'DELETE'});load()}};
+  el.querySelector('.rm').onclick=async()=>{if(confirm(t('Remove {0}?',c.name))){await fetch(`/api/cameras/${c.id}`,{method:'DELETE'});load()}};
   const k={el,video,lt:el.querySelector('.lt'),sr:el.querySelector('.sr'),siren:false};
   k.lt.onclick=()=>{if(!k.lt.classList.contains('busy'))setLight(c.id,k,!k.lt.classList.contains('on'))};
   k.sr.onclick=async()=>{
-    if(k.sr.classList.contains('busy')||(!k.siren&&!confirm(`Sound the siren on ${c.name}?`)))return;
+    if(k.sr.classList.contains('busy')||(!k.siren&&!confirm(t('Sound the siren on {0}?',c.name))))return;
     k.sr.classList.add('busy');
-    try{await camPost(c.id,'siren',!k.siren);k.siren=!k.siren;{const t=k.siren?'Stop siren':'Siren';k.sr.title=t;k.sr.setAttribute('aria-label',t)}k.sr.classList.toggle('alarm',k.siren)}catch(e){alert(e.message)}
+    try{await camPost(c.id,'siren',!k.siren);k.siren=!k.siren;{const s=t(k.siren?'Stop siren':'Siren');k.sr.title=s;k.sr.setAttribute('aria-label',s)}k.sr.classList.toggle('alarm',k.siren)}catch(e){alert(e.message)}
     k.sr.classList.remove('busy');
   };
   grid.append(el);cards.set(c.id,k);
@@ -354,7 +367,7 @@ function addCard(c){
 }
 async function camPost(id,what,on){
   const r=await fetch(`/api/cameras/${id}/${what}`,{method:'POST',headers:J,body:JSON.stringify({on})});
-  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'Camera did not respond');
+  if(!r.ok)throw new Error(t((await r.json().catch(()=>({}))).error||'Camera did not respond'));
 }
 async function setLight(id,k,want){
   k.lt.classList.add('busy');
@@ -372,8 +385,8 @@ async function setLight(id,k,want){
 async function refreshLight(id){
   const k=cards.get(id);if(!k||k.lt.classList.contains('busy'))return;
   try{const r=await fetch(`/api/cameras/${id}/light`);if(!r.ok)throw 0;const j=await r.json();
-    k.lt.disabled=false;k.lt.classList.toggle('on',j.on);{const t=j.on?'Light on':'Light off';k.lt.title=t;k.lt.setAttribute('aria-label',t)}}
-  catch{k.lt.disabled=true;k.lt.title='Light unavailable';k.lt.setAttribute('aria-label','Light unavailable')}
+    k.lt.disabled=false;k.lt.classList.toggle('on',j.on);{const s=t(j.on?'Light on':'Light off');k.lt.title=s;k.lt.setAttribute('aria-label',s)}}
+  catch{k.lt.disabled=true;k.lt.title=k.lt.ariaLabel=t('Light unavailable')}
 }
 view.onclose=()=>stopVideo(vv);
 view.onclick=e=>{if(e.target===view)view.close()};
@@ -391,10 +404,10 @@ async function load(){
 let editing=null;
 async function openDlg(c){
   editing=c||null;$('err').textContent='';
-  $('dlgt').textContent=c?'Edit camera':'Add camera';$('save').textContent=c?'Save':'Add camera';
+  $('dlgt').textContent=t(c?'Edit camera':'Add camera');$('save').textContent=t(c?'Save':'Add camera');
   try{const dirs=await (await fetch('/api/storage')).json();
     $('stor').innerHTML='<option value="">None</option>'+dirs.map(d=>`<option>${esc(d)}</option>`).join('')}catch{}
-  if(c){$('ip').value=c.ip;$('name').value=c.name;$('user').value=c.user;$('pw').value='';$('pw').placeholder='unchanged';
+  if(c){$('ip').value=c.ip;$('name').value=c.name;$('user').value=c.user;$('pw').value='';$('pw').placeholder=t('unchanged');
     $('proto').value=c.proto;$('port').value=c.port;$('path').value=c.path;$('stor').value=c.storage||'';$('dlgd').open=false}
   else{$('ip').value=$('name').value=$('pw').value='';$('pw').placeholder='';$('user').value='admin';
     $('proto').value='rtsp';$('port').value='554';$('path').value='h264Preview_01_sub';$('stor').value=''}
@@ -406,13 +419,13 @@ $('cancel').onclick=()=>$('dlg').close();
 $('save').onclick=async()=>{
   const body=JSON.stringify({ip:$('ip').value,name:$('name').value,user:$('user').value,password:$('pw').value,proto:$('proto').value,port:$('port').value,path:$('path').value,storage:$('stor').value});
   const r=await fetch(editing?`/api/cameras/${editing.id}`:'/api/cameras',{method:editing?'PUT':'POST',headers:J,body});
-  if(!r.ok){$('err').textContent=(await r.json()).error||'Could not save camera';return}
+  if(!r.ok){$('err').textContent=t((await r.json()).error||'Could not save camera');return}
   if(editing){const k=cards.get(editing.id);if(k){pauseCard(k);k.el.remove();cards.delete(editing.id)}}
   $('dlg').close();$('pw').value='';load();
 };
 
 /* ---------- alerts ---------- */
-const card=a=>`<div class="acard${a.resolved?' done':''}" data-id="${a.id}"><div class="thumb">${a.snap?`<img loading="lazy" alt="" src="/alerts/${a.id}/${a.thumb?'thumb':'snap'}">`:'No photo'}<em class="chip ${a.type}">${TYPES[a.type]}</em></div><div class="ameta"><b>${esc(a.cam)}</b><span>${fmt(a.ts)}${a.resolved?' · resolved':''}</span></div></div>`;
+const card=a=>`<div class="acard${a.resolved?' done':''}" data-id="${a.id}"><div class="thumb">${a.snap?`<img loading="lazy" alt="" src="/alerts/${a.id}/${a.thumb?'thumb':'snap'}">`:t('No photo')}<em class="chip ${a.type}">${t(TYPES[a.type])}</em></div><div class="ameta"><b>${esc(a.cam)}</b><span>${fmt(a.ts)}${a.resolved?' · '+t('resolved'):''}</span></div></div>`;
 async function loadAlerts(){
   const txt=await (await fetch('/api/alerts')).text();
   const un=JSON.parse(txt).filter(a=>!a.resolved).length;
@@ -421,12 +434,12 @@ async function loadAlerts(){
   lastA=txt;alerts=JSON.parse(txt);
   const open=alerts.filter(a=>!a.resolved),done=alerts.filter(a=>a.resolved);
   let h='';
-  for(const t in TYPES){const l=open.filter(a=>a.type===t);if(l.length)h+=`<h2>${TYPES[t]} <small>${l.length}/5</small></h2><div class="grid agrid">${l.map(card).join('')}</div>`}
-  if(done.length)h+=`<h2>Resolved</h2><div class="grid agrid">${done.map(card).join('')}</div>`;
+  for(const k in TYPES){const l=open.filter(a=>a.type===k);if(l.length)h+=`<h2>${t(TYPES[k])} <small>${l.length}/5</small></h2><div class="grid agrid">${l.map(card).join('')}</div>`}
+  if(done.length)h+=`<h2>${t('Resolved')}</h2><div class="grid agrid">${done.map(card).join('')}</div>`;
   $('alist').innerHTML=h;$('aempty').hidden=alerts.length>0;
 }
 $('alist').onclick=e=>{const c=e.target.closest('.acard');if(c)openAlert(c.dataset.id)};
-function msg(t){$('amsg').textContent=t||'';$('amsg').hidden=!t}
+function msg(m){$('amsg').textContent=t(m||'');$('amsg').hidden=!m}
 function setMode(m){
   mode=m;stopVideo(av);msg('');
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
@@ -448,19 +461,19 @@ function setMode(m){
 function openAlert(id){
   cur=alerts.find(a=>a.id===id);if(!cur)return;
   const live=cams.some(c=>c.id===cur.cam_id);
-  $('at').textContent=`${cur.cam} · ${TYPES[cur.type]}`;$('asub').textContent=fmt(cur.ts);
+  $('at').textContent=`${cur.cam} · ${t(TYPES[cur.type])}`;$('asub').textContent=fmt(cur.ts);
   const b=m=>document.querySelector(`#seg [data-m=${m}]`);
   b('photo').disabled=!cur.snap;b('live').disabled=!live;b('video').disabled=!cur.video;
   const w=!cur.storage?"Storage for this camera hasn't been set up, so no video can be saved or downloaded.":cur.pending?'The video is still being recorded or processed. It appears here once it is ready.':!cur.video?'No video file was found for this alert.':'';
-  $('awarn').textContent=w;$('awarn').hidden=!w;
-  $('ares').textContent=cur.resolved?'Delete':'Resolve';$('ares').classList.toggle('danger',cur.resolved);
+  $('awarn').textContent=t(w);$('awarn').hidden=!w;
+  $('ares').textContent=t(cur.resolved?'Delete':'Resolve');$('ares').classList.toggle('danger',cur.resolved);
   setMode(cur.snap?'photo':live?'live':'photo');
   aview.showModal();
 }
 $('seg').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setMode(b.dataset.m)};
 $('ares').onclick=async()=>{
   if(!cur)return;
-  if(cur.resolved){if(!confirm('Delete this alert with its photo and video?'))return;await fetch(`/api/alerts/${cur.id}`,{method:'DELETE'})}
+  if(cur.resolved){if(!confirm(t('Delete this alert with its photo and video?')))return;await fetch(`/api/alerts/${cur.id}`,{method:'DELETE'})}
   else await fetch(`/api/alerts/${cur.id}/resolve`,{method:'POST'});
   aview.close();loadAlerts();
 };
@@ -478,7 +491,7 @@ async function loadLogs(){
   const cls=r=>r==='alert'?'alert':r.startsWith('filtered')?'filtered':r==='unknown camera'?'unknown':'';
   $('logbody').innerHTML=l.map((d,i)=>{
     const cam=cams.find(c=>c.id===d.cam_id)||cams.find(c=>c.name===d.cam),ok=cam&&cam.storage;
-    return `<tr><td>${new Date(d.ts*1000).toLocaleString([],{dateStyle:'medium',timeStyle:'medium'})}</td><td>${esc(d.cam)}</td><td>${TYPES[d.type]}${d.raw?`<span class="muted">${esc(d.raw)}</span>`:''}</td><td><span class="res ${cls(d.result)}">${esc(d.result[0].toUpperCase()+d.result.slice(1))}</span></td><td><button class="soft sm fv" data-i="${i}" ${ok?'':'disabled'} title="${ok?'Search the recordings for this time':'No storage folder set for this camera'}">Find video</button></td></tr>`;
+    return `<tr><td>${new Date(d.ts*1000).toLocaleString(L,{dateStyle:'medium',timeStyle:'medium'})}</td><td>${esc(d.cam)}</td><td>${t(TYPES[d.type])}${d.raw?`<span class="muted">${esc(d.raw)}</span>`:''}</td><td><span class="res ${cls(d.result)}">${esc((r=>r[0].toUpperCase()+r.slice(1))(t(d.result)))}</span></td><td><button class="soft sm fv" data-i="${i}" ${ok?'':'disabled'} title="${t(ok?'Search the recordings for this time':'No storage folder set for this camera')}">${t('Find video')}</button></td></tr>`;
   }).join('');
   $('logwrap').hidden=!l.length;$('logempty').hidden=l.length>0;
 }
@@ -487,10 +500,10 @@ async function loadLogs(){
 const fvv=$('fvv'),fview=$('fview');
 let fj=null,ft=null;
 const FSTAGE={queued:'Waiting for another search to finish…',searching:'Searching the recordings…',preparing:'Preparing the video…',converting:'Converting for playback…'};
-function fvState(text,spin){$('fvload').hidden=false;fvv.hidden=true;$('fvtext').textContent=text;$('fvload').querySelector('.spin').hidden=!spin;$('fv-dl').hidden=true;$('fv-dlo').hidden=true;$('fvstage').classList.remove('dark')}
+function fvState(text,spin){$('fvload').hidden=false;fvv.hidden=true;$('fvtext').textContent=t(text);$('fvload').querySelector('.spin').hidden=!spin;$('fv-dl').hidden=true;$('fv-dlo').hidden=true;$('fvstage').classList.remove('dark')}
 async function findVideo(cam,d){
   $('fv-title').textContent=cam.name;
-  $('fv-sub').textContent=new Date(d.ts*1000).toLocaleString([],{dateStyle:'medium',timeStyle:'medium'});
+  $('fv-sub').textContent=new Date(d.ts*1000).toLocaleString(L,{dateStyle:'medium',timeStyle:'medium'});
   fvState('Starting the search…',true);fview.showModal();
   try{
     const r=await fetch('/api/findvideo',{method:'POST',headers:J,body:JSON.stringify({cam_id:cam.id,ts:d.ts})}),j=await r.json();
@@ -515,7 +528,7 @@ async function pollFind(){
       $('fv-dlo').href=`/api/findvideo/${id}/original`;$('fv-dlo').hidden=false;
       if(s.converted){$('fv-dl').href=`/api/findvideo/${id}/file?download=1`;$('fv-dl').hidden=false}
     }else if(s.status==='notfound'||s.status==='error')fvState(s.msg,false);
-    else{fvState((FSTAGE[s.status]||'Working…')+(s.status==='converting'&&s.progress>0?` ${Math.round(s.progress*100)}%`:''),true);ft=setTimeout(pollFind,1500)}
+    else{fvState(t(FSTAGE[s.status]||'Working…')+(s.status==='converting'&&s.progress>0?` ${Math.round(s.progress*100)}%`:''),true);ft=setTimeout(pollFind,1500)}
   }catch{ft=setTimeout(pollFind,3000)}
 }
 fview.onclose=()=>{clearTimeout(ft);fvv.onloadedmetadata=fvv.onseeked=fvv.oncanplay=null;stopVideo(fvv);const id=fj;fj=null;if(id)fetch(`/api/findvideo/${id}`,{method:'DELETE',keepalive:true})};
@@ -547,25 +560,25 @@ document.querySelectorAll('#p-settings input:not(#pushsw):not(.nosave)').forEach
 
 const fmtBytes=b=>b>=2**30?(b/2**30).toFixed(1)+' GB':b>=2**20?(b/2**20).toFixed(0)+' MB':(b/1024).toFixed(0)+' KB';
 async function loadUsage(){
-  const el=$('su');el.textContent='Calculating…';
+  const el=$('su');el.textContent=t('Calculating…');
   try{
     const u=await (await fetch('/api/storage/usage')).json();
-    if(!u.mounted){el.textContent='No storage folder is mounted.';$('pr-go').disabled=true;return}
+    if(!u.mounted){el.textContent=t('No storage folder is mounted.');$('pr-go').disabled=true;return}
     const dirs=Object.entries(u.dirs).sort((a,b)=>b[1]-a[1]).map(([n,b])=>`${n}: ${fmtBytes(b)}`).join(' · ');
-    el.textContent=`${fmtBytes(u.bytes)} in ${u.files.toLocaleString()} files · ${fmtBytes(u.free)} free of ${fmtBytes(u.total)}`+(dirs?`\n${dirs}`:'')+(u.writable?'':'\nMounted read-only, so deleting is disabled.');
+    el.textContent=t('{0} in {1} files · {2} free of {3}',fmtBytes(u.bytes),u.files.toLocaleString(L),fmtBytes(u.free),fmtBytes(u.total))+(dirs?`\n${dirs}`:'')+(u.writable?'':'\n'+t('Mounted read-only, so deleting is disabled.'));
     $('pr-go').disabled=!u.writable;
-  }catch{el.textContent='Could not read the storage folder.'}
+  }catch{el.textContent=t('Could not read the storage folder.')}
 }
 $('pr-go').onclick=async()=>{
   const n=+$('pr-n').value,unit=$('pr-u').selectedOptions[0].text,days=n*(+$('pr-u').value),msg=$('pr-msg');
-  if(!(n>=1)){msg.textContent='Enter a number of at least 1.';return}
+  if(!(n>=1)){msg.textContent=t('Enter a number of at least 1.');return}
   const post=body=>fetch('/api/storage/prune',{method:'POST',headers:J,body:JSON.stringify(body)}).then(r=>r.json());
   const dry=await post({days,dry:true});
-  if(dry.error){msg.textContent=dry.error;return}
-  if(!dry.files){msg.textContent=`Nothing is older than ${n} ${unit}.`;return}
-  if(!confirm(`Delete ${dry.files.toLocaleString()} files (${fmtBytes(dry.bytes)}) older than ${n} ${unit}?`))return;
+  if(dry.error){msg.textContent=t(dry.error);return}
+  if(!dry.files){msg.textContent=t('Nothing is older than {0} {1}.',n,unit);return}
+  if(!confirm(t('Delete {0} files ({1}) older than {2} {3}?',dry.files.toLocaleString(L),fmtBytes(dry.bytes),n,unit)))return;
   const r=await post({days});
-  msg.textContent=r.error||`Deleted ${r.files.toLocaleString()} files and freed ${fmtBytes(r.bytes)}.`;
+  msg.textContent=r.error?t(r.error):t('Deleted {0} files and freed {1}.',r.files.toLocaleString(L),fmtBytes(r.bytes));
   loadUsage();
 };
 
@@ -574,9 +587,9 @@ async function loadApp(){
   $('appurl').textContent=location.origin;
   try{
     const a=await (await fetch('/api/app')).json();
-    $('appinfo').textContent=a.version?`Version ${a.version} · ${fmtBytes(a.size)} · ${fmt(a.ts)}`:'No app version has been downloaded to this server yet.';
+    $('appinfo').textContent=a.version?`Version ${a.version} · ${fmtBytes(a.size)} · ${fmt(a.ts)}`:t('No app version has been downloaded to this server yet.');
     $('appdl').hidden=!a.version;
-  }catch{$('appinfo').textContent='Could not reach the server.'}
+  }catch{$('appinfo').textContent=t('Could not reach the server.')}
 }
 $('getapp').hidden=inApp;
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);
@@ -599,7 +612,7 @@ $('pushsw').onchange=async e=>{
   try{
     const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
     if(e.target.checked){
-      if(await Notification.requestPermission()!=='granted')throw new Error('Notifications are blocked for this site.');
+      if(await Notification.requestPermission()!=='granted')throw new Error(t('Notifications are blocked for this site.'));
       const {key}=await (await fetch('/api/push/key')).json();
       const s=sub||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(key)});
       await fetch('/api/push/subscribe',{method:'POST',headers:J,body:JSON.stringify(s)});
@@ -610,9 +623,12 @@ $('pushsw').onchange=async e=>{
   }catch(err){alert(err.message)}
   pushState();
 };
-if(inApp){$('pushsw').hidden=true;$('pushnote').textContent='Sent by the Android app. Turn them off in the Android app settings.'}
+if(inApp){$('pushsw').hidden=true;$('pushnote').textContent=t('Sent by the Android app. Turn them off in the Android app settings.')}
 else if(pushOk)navigator.serviceWorker.register('/sw.js').then(pushState);
-else{$('pushsw').disabled=true;$('pushnote').textContent='Needs HTTPS and the installed app (on iPhone: Add to Home Screen first).'}
+else{$('pushsw').disabled=true;$('pushnote').textContent=t('Needs HTTPS and the installed app (on iPhone: Add to Home Screen first).')}
+
+$('lang').value=LSET;
+$('lang').onchange=e=>{try{localStorage.setItem('lang',e.target.value)}catch{}location.reload()};
 
 /* ---------- start ---------- */
 show(location.hash.slice(1));
