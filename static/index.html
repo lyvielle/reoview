@@ -129,11 +129,15 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
 .seg{display:flex;gap:4px;padding:4px;background:#eef0f3;border-radius:12px}
 .seg button{flex:1;background:transparent;color:var(--muted);padding:8px}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}
-.stage{background:#000;border-radius:12px;overflow:hidden;min-height:160px;display:flex;align-items:center;justify-content:center}
+.stage{position:relative;background:#000;border-radius:12px;overflow:hidden;min-height:160px;display:flex;align-items:center;justify-content:center}
 .stage img,.stage video{display:block;width:100%;max-height:62vh;object-fit:contain}
 .stage .empty{color:#9ca3af;padding:40px 16px}
 .stage:fullscreen{border-radius:0}
-.stage:fullscreen img{max-height:none;height:100%}
+.stage:fullscreen img,.stage:fullscreen video{max-height:none;height:100%}
+.fsb{position:absolute;right:10px;bottom:10px;width:36px;height:36px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.5);color:#fff}
+.fsb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.stage.withctl .fsb{bottom:56px}  /* above the player's own controls */
+:fullscreen>.fsb{display:none}
 #aimg{cursor:zoom-in}
 .warn{background:#fef3c7;color:#92400e;border-radius:10px;padding:8px 12px;font-size:13px}
 .af{display:flex;justify-content:flex-end;gap:8px}
@@ -244,9 +248,9 @@ details{margin-top:12px;color:var(--muted);font-size:13px}
 <dialog id="aview"><div class="aw">
   <div class="ah"><div><b id="at"></b><div class="ip" id="asub"></div></div><button class="soft" id="ax">Close</button></div>
   <div class="seg" id="seg"><button data-m="photo">Photo</button><button data-m="live">Live</button><button data-m="video">Video</button></div>
-  <div class="stage" id="astage"><img id="aimg" alt=""><button class="fsx" id="afsx" title="Close full screen" aria-label="Close full screen"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><video id="av" playsinline controls></video><div class="empty" id="amsg" hidden></div></div>
+  <div class="stage" id="astage"><img id="aimg" alt=""><button class="fsb" id="afs" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M16 21h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg></button><button class="fsx" id="afsx" title="Close full screen" aria-label="Close full screen"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><video id="av" playsinline controls></video><div class="empty" id="amsg" hidden></div></div>
   <div class="warn" id="awarn" hidden></div>
-  <div class="af"><button class="soft" id="afs">Full screen</button><a class="btn soft" id="adl" download>Download</a><button id="ares">Resolve</button></div>
+  <div class="af"><a class="btn soft" id="adl" download>Download</a><button id="ares">Resolve</button></div>
 </div></dialog>
 
 <dialog id="fview"><div class="aw">
@@ -305,9 +309,9 @@ function stopVideo(v){v.onerror=null;v.onplaying=null;v.onwaiting=null;v.onloade
 async function goFull(box){  // the app rotates natively; browsers need the orientation lock
   try{await box.requestFullscreen();await screen.orientation.lock('landscape')}catch{}
 }
-function zoomable(box,el){  // two fingers zoom around their midpoint (1x to 6x), one finger pans while zoomed
+function zoomable(box,el){  // two fingers zoom around their midpoint (1x to 6x), one finger pans while zoomed; el may be a function returning the element
   const pts=new Map();let s=1,x=0,y=0,last=null;
-  const apply=()=>{if(s<=1.01){s=1;x=y=0}el.style.transform=s>1?`translate(${x}px,${y}px) scale(${s})`:''};
+  const apply=()=>{if(s<=1.01){s=1;x=y=0}(typeof el==='function'?el():el).style.transform=s>1?`translate(${x}px,${y}px) scale(${s})`:''};
   box.addEventListener('fullscreenchange',()=>{s=1;apply()});
   box.addEventListener('pointerdown',e=>{if(document.fullscreenElement===box){pts.set(e.pointerId,e);last=null}});
   box.addEventListener('pointermove',e=>{
@@ -472,7 +476,7 @@ function msg(m){$('amsg').textContent=t(m||'');$('amsg').hidden=!m}
 function setMode(m){
   mode=m;stopVideo(av);msg('');
   document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
-  aimg.hidden=m!=='photo'||!cur.snap;av.hidden=m==='photo';$('afs').hidden=aimg.hidden||!document.fullscreenEnabled;
+  aimg.hidden=m!=='photo'||!cur.snap;av.hidden=m==='photo';$('afs').hidden=!document.fullscreenEnabled||(m==='photo'?!cur.snap:m==='video');$('astage').classList.toggle('withctl',m!=='photo');
   let dl='';
   if(m==='photo'){
     if(cur.snap){aimg.src=`/alerts/${cur.id}/snap`;dl=`/alerts/${cur.id}/snap?download=1`}else msg('No photo could be captured for this alert.');
@@ -480,8 +484,8 @@ function setMode(m){
     av.muted=true;av.autoplay=true;attach(`/hls/${cur.cam_id}/index.m3u8`,av,document.createElement('span'),()=>aview.open&&mode==='live');
   }else{
     av.muted=false;av.autoplay=false;av.hidden=true;msg('Loading the video…');dl=`/alerts/${cur.id}/video?download=1`;
-    av.onloadedmetadata=()=>{av.hidden=false;msg('')};
-    av.onerror=()=>{av.hidden=true;msg('This video could not be played on this device. Use Download to save it.')};
+    av.onloadedmetadata=()=>{av.hidden=false;msg('');$('afs').hidden=!document.fullscreenEnabled};
+    av.onerror=()=>{av.hidden=true;$('afs').hidden=true;msg('This video could not be played on this device. Use Download to save it.')};
     av.src=`/alerts/${cur.id}/video`;av.play().catch(()=>{});  // tab tap is the user gesture, so playback may start with sound
   }
   const d=$('adl');
@@ -507,8 +511,9 @@ $('ares').onclick=async()=>{
   aview.close();loadAlerts();
 };
 aview.onclose=()=>{stopVideo(av);aimg.removeAttribute('src')};
-zoomable($('astage'),aimg);
-$('afs').onclick=aimg.onclick=()=>{if(!document.fullscreenElement&&!aimg.hidden)goFull($('astage'))};
+zoomable($('astage'),()=>mode==='photo'?aimg:av);
+$('afs').onclick=()=>goFull($('astage'));
+aimg.onclick=()=>{if(!document.fullscreenElement)goFull($('astage'))};
 $('afsx').onclick=()=>document.exitFullscreen();
 aview.onclick=e=>{if(e.target===aview)aview.close()};
 $('ax').onclick=()=>aview.close();

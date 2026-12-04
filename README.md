@@ -10,7 +10,7 @@ Self-hosted web UI for local Reolink cameras, built to run as one Docker contain
 - Cameras are added and edited (including the protocol, RTSP or HTTP-FLV) by IP in the UI; the list is shared by every visitor (no login). Leaving the password empty when editing keeps the stored one
 - Camera controls: spotlight on/off, siren on/off, move left/right to change the camera order (saved for everyone), full screen in landscape with a close button in the upper right and pinch zoom (the Android app rotates even with auto-rotate off). On phones, tapping a stream opens this full screen view, Edit / Remove sit in a menu opened by holding the camera card, and swiping right or left opens or closes the sidebar
 - Webhook receiver for Reolink's default webhook, with filtering by time window, "away from home" mode and detection type (person, animal, vehicle, any)
-- Alerts tab: per alert a snapshot, the live stream and a saved video, with resolve/delete; the photo opens full screen (tap it or "Full screen") with pinch zoom, and in the Android app a long press on a photo or thumbnail offers "Download photo"
+- Alerts tab: per alert a snapshot, the live stream and a saved video, with resolve/delete; photo, live stream and video open full screen with the icon in their bottom right corner (or a tap on the photo), with a close button and pinch zoom, and in the Android app a long press on a photo or thumbnail offers "Download photo"
 - Android app (APK) with push notifications through Firebase Cloud Messaging; the server can download new app releases from GitHub and offer them on its "Get the app" page
 - Push notifications (Web Push / VAPID) to the installed PWA
 - Storage management for the camera FTP folder (age-based deletion, free-space guard, one-time prune)
