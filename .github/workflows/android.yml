@@ -21,6 +21,8 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true  # every run ends in a release; no cache entries left behind in Actions storage
 
       - name: Build signed APK
         working-directory: android
