@@ -19,6 +19,7 @@ import android.view.ContextMenu
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -33,6 +34,8 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
+
+const val OFFLINE = "file:///android_asset/offline.html"
 
 fun serverUrl(ctx: Context): String? = ctx.getSharedPreferences("reoview", Context.MODE_PRIVATE).getString("server", null)
 
@@ -61,6 +64,7 @@ class MainActivity : Activity() {
     private var full: View? = null
     private var fullDone: WebChromeClient.CustomViewCallback? = null
     private var dialog: AlertDialog? = null
+    private var leftOffline = false  // drop the offline page from history once the server loads
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -76,7 +80,11 @@ class MainActivity : Activity() {
         web.settings.userAgentString += " ReoviewApp/$version"  // the web UI hides PWA-only parts when it sees this
         web.webViewClient = object : WebViewClient() {
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                if (req.isForMainFrame) askServer(getString(R.string.no_connection, err.description))
+                if (req.isForMainFrame && !onOffline()) web.loadUrl(OFFLINE)
+            }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                if (leftOffline && !url.startsWith(OFFLINE)) { web.clearHistory(); leftOffline = false }
             }
         }
         web.webChromeClient = object : WebChromeClient() {
@@ -102,8 +110,9 @@ class MainActivity : Activity() {
         }
         web.setDownloadListener { url, ua, disposition, mime, _ -> download(url, ua, disposition, mime) }
         registerForContextMenu(web)  // long press on an alert photo
+        web.addJavascriptInterface(Bridge(), "Reoview")
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-        if (serverUrl(this) == null) askServer(null) else connect(intent)
+        if (serverUrl(this) == null) askServer() else connect(intent)
     }
 
     override fun onNewIntent(intent: Intent) {  // notification tapped while the app is open
@@ -116,7 +125,24 @@ class MainActivity : Activity() {
         FirebaseMessaging.getInstance().token.addOnSuccessListener { registerToken(this, it) }
     }
 
-    private fun askServer(error: String?) {
+    private fun onOffline() = web.url?.startsWith(OFFLINE) == true
+
+    private fun saveServer(input: String) {
+        var url = input.trim().trimEnd('/')
+        if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://$url"
+        getSharedPreferences("reoview", MODE_PRIVATE).edit().putString("server", url).apply()
+    }
+
+    /** Buttons of assets/offline.html; they act only while that page is shown, not for the server's pages. */
+    inner class Bridge {
+        @JavascriptInterface fun server(): String = serverUrl(this@MainActivity) ?: ""
+        @JavascriptInterface fun retry() = runOnUiThread { if (onOffline()) { leftOffline = true; connect(null) } }
+        @JavascriptInterface fun setServer(url: String) = runOnUiThread {
+            if (onOffline()) { saveServer(url); leftOffline = true; connect(null) }
+        }
+    }
+
+    private fun askServer() {  // first start
         dialog?.dismiss()
         val input = EditText(this).apply {
             setText(serverUrl(this@MainActivity) ?: "http://")
@@ -125,15 +151,10 @@ class MainActivity : Activity() {
         val box = FrameLayout(this).apply { setPadding(48, 16, 48, 0); addView(input) }
         dialog = AlertDialog.Builder(this)
             .setTitle(R.string.server_title)
-            .setMessage((error?.let { "$it\n\n" } ?: "") + getString(R.string.server_message))
+            .setMessage(R.string.server_message)
             .setView(box)
             .setCancelable(false)
-            .setPositiveButton(R.string.connect) { _, _ ->
-                var url = input.text.toString().trim().trimEnd('/')
-                if (!url.startsWith("http://") && !url.startsWith("https://")) url = "http://$url"
-                getSharedPreferences("reoview", MODE_PRIVATE).edit().putString("server", url).apply()
-                connect(null)
-            }
+            .setPositiveButton(R.string.connect) { _, _ -> saveServer(input.text.toString()); connect(null) }
             .setNegativeButton(R.string.close_app) { _, _ -> finish() }
             .show()
     }
@@ -184,7 +205,7 @@ class MainActivity : Activity() {
     override fun onBackPressed() {
         when {
             full != null -> web.webChromeClient?.onHideCustomView()
-            web.canGoBack() -> web.goBack()
+            web.canGoBack() && !onOffline() -> web.goBack()
             else -> @Suppress("DEPRECATION") super.onBackPressed()
         }
     }
