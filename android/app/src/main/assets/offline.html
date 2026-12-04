@@ -16,6 +16,7 @@ p{margin:0;color:var(--muted)}
 #srv{display:block;margin-top:8px;color:var(--ink);font-weight:600;word-break:break-all}
 button{font:inherit;cursor:pointer;border:0;border-radius:999px;padding:12px 24px;background:var(--accent);color:#fff;font-weight:600}
 button.soft{background:#eef0f3;color:var(--ink)}
+button:disabled{opacity:.6;cursor:default}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .btns{display:flex;flex-direction:column;gap:10px;margin-top:24px}
 dialog{border:0;border-radius:18px;padding:24px;width:min(92vw,380px);box-shadow:0 20px 60px rgba(20,24,31,.25);text-align:left}
@@ -44,14 +45,15 @@ input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);bor
 <script>
 // Reoview is the app's bridge (MainActivity.Bridge): server(), retry(), setServer(url)
 const $=id=>document.getElementById(id);
-if(/^de\b/i.test(navigator.language||'')){
+const de=/^de\b/i.test(navigator.language||'');
+if(de){
   document.documentElement.lang='de';
   for(const [id,s] of Object.entries({t1:'Du bist offline',t2:'Reoview erreicht den Server nicht. Prüfe deine Internet- oder VPN-Verbindung.',
     retry:'Erneut versuchen',change:'Server ändern',t3:'Server ändern',t4:'Serveradresse',cancel:'Abbrechen',ok:'Verbinden'}))$(id).textContent=s;
 }
 const server=Reoview.server();
 $('srv').textContent=server;
-$('retry').onclick=()=>Reoview.retry();
+$('retry').onclick=()=>{$('retry').disabled=true;$('retry').textContent=de?'Verbinde…':'Connecting…';Reoview.retry()};
 $('change').onclick=()=>{$('url').value=server;$('dlg').showModal();$('url').focus()};
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};

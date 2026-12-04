@@ -80,7 +80,8 @@ class MainActivity : Activity() {
         web.settings.userAgentString += " ReoviewApp/$version"  // the web UI hides PWA-only parts when it sees this
         web.webViewClient = object : WebViewClient() {
             override fun onReceivedError(view: WebView, req: WebResourceRequest, err: WebResourceError) {
-                if (req.isForMainFrame && !onOffline()) web.loadUrl(OFFLINE)
+                // check the failed URL: web.url still names the offline page while a Retry from it is failing
+                if (req.isForMainFrame && !req.url.toString().startsWith(OFFLINE)) web.loadUrl(OFFLINE)
             }
 
             override fun onPageFinished(view: WebView, url: String) {
