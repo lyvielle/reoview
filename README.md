@@ -18,7 +18,7 @@ Reoview is a self-hosted web app for Reolink cameras. It shows all your cameras 
 
 ## Features
 
-| | |
+| Feature | What you get |
 |---|---|
 | **Live view** | Every camera on one page, in the browser or the Android app. Full screen with pinch zoom, spotlight and siren buttons, cameras in your own order. |
 | **Alerts** | A camera detection becomes an alert with a snapshot, the live stream and the recorded clip. Mark it resolved when you have seen it. |
@@ -95,7 +95,7 @@ The intended setup is Reoview behind a **reverse proxy** that adds HTTPS, reacha
 flowchart LR
     phone["Phone or laptop"] -- "VPN" --> proxy["Reverse proxy (HTTPS)"]
     proxy --> reoview["Reoview :8000"]
-    cams["Reolink cameras"] -- "webhook over the local network" --> reoview
+    cams["Reolink cameras"] -- "webhook (LAN)" --> reoview
     reoview -- "live streams" --> cams
 ```
 
